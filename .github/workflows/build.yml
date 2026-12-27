@@ -12,10 +12,25 @@ jobs:
         run: dkp-pacman -S --needed --noconfirm wii-dev
       - name: Compilar
         run: make
+      - name: Diagnostico do crash
+        continue-on-error: true
+        run: |
+          ELF=$(ls *.elf | head -1)
+          echo "ELF: $ELF"
+          export PATH=$PATH:/opt/devkitpro/devkitPPC/bin
+          echo "=== FUNCOES NOS ENDERECOS DO CRASH ==="
+          for a in 0x8004B5E0 0x8004B5D0 0x800062E0 0x80005D8C; do
+            echo -n "$a -> "
+            powerpc-eabi-addr2line -f -C -e "$ELF" $a | tr '\n' ' '
+            echo
+          done
+          echo "=== DESMONTAGEM DO CRASH ==="
+          powerpc-eabi-objdump -d --start-address=0x8004B580 --stop-address=0x8004B640 "$ELF" | tail -50
       - name: Montar pasta do app
         run: |
           mkdir -p out/apps/gorilagillo
           cp boot.dol meta.xml icon.png out/apps/gorilagillo/
+          cp *.elf out/ || true
       - name: Enviar
         uses: actions/upload-artifact@v4
         with:
