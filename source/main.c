@@ -2,6 +2,7 @@
  * Controles: Nunchuk (stick anda), A pula, B usa/minera, setas giram a camera, HOME sai.
  * Sem Nunchuk: setas andam, 2 pula, 1 usa, + e - giram a camera. */
 #include <gccore.h>
+#include <ogc/lwp_watchdog.h>
 #include <wiiuse/wpad.h>
 #include <fat.h>
 #include <stdio.h>
@@ -11,6 +12,10 @@
 #include <math.h>
 #include <malloc.h>
 #include <sys/stat.h>
+
+#ifndef DEFAULT_FIFO_SIZE
+#define DEFAULT_FIFO_SIZE (256 * 1024)
+#endif
 
 #ifndef PI
 #define PI 3.14159265f
